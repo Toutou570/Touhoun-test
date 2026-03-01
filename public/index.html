@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Products API</title>
+<style>
+  body { font-family: Arial; max-width: 800px; margin: 40px auto; background: #f5f5f5; }
+  h1 { color: #333; border-bottom: 2px solid #00b894; padding-bottom: 10px; }
+  .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .card h3 { margin-bottom: 10px; }
+  input { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; width: 200px; }
+  button { padding: 8px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 5px; }
+  .btn-get    { background: #00b894; color: white; }
+  .btn-post   { background: #0984e3; color: white; }
+  .btn-put    { background: #fdcb6e; color: #333; }
+  .btn-delete { background: #d63031; color: white; }
+  .response { background: #2d3436; color: #00b894; padding: 15px; border-radius: 4px; margin-top: 10px; font-family: monospace; white-space: pre; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+  th { background: #00b894; color: white; }
+</style>
+</head>
+<body>
+
+<h1>🛒 Products CRUD API</h1>
+
+<!-- GET -->
+<div class="card">
+  <h3>📋 GET — Lister tous les produits</h3>
+  <button class="btn-get" onclick="getProducts()">GET /api/products</button>
+  <div id="table-container"></div>
+</div>
+
+<!-- POST -->
+<div class="card">
+  <h3>➕ POST — Créer un produit</h3>
+  <input id="post-nom" placeholder="Nom du produit">
+  <input id="post-prix" placeholder="Prix" type="number" step="0.01">
+  <button class="btn-post" onclick="createProduct()">POST /api/products</button>
+  <div class="response" id="res-post">...</div>
+</div>
+
+<!-- PUT -->
+<div class="card">
+  <h3>✏️ PUT — Modifier un produit</h3>
+  <input id="put-id" placeholder="ID" type="number" style="width:60px">
+  <input id="put-nom" placeholder="Nouveau nom">
+  <input id="put-prix" placeholder="Nouveau prix" type="number" step="0.01">
+  <button class="btn-put" onclick="updateProduct()">PUT /api/products/{id}</button>
+  <div class="response" id="res-put">...</div>
+</div>
+
+<!-- DELETE -->
+<div class="card">
+  <h3>🗑️ DELETE — Supprimer un produit</h3>
+  <input id="del-id" placeholder="ID" type="number" style="width:60px">
+  <button class="btn-delete" onclick="deleteProduct()">DELETE /api/products/{id}</button>
+  <div class="response" id="res-del">...</div>
+</div>
+
+<script>
+  const API = '/api/products';
+
+  async function getProducts() {
+    const res = await fetch(API);
+    const data = await res.json();
+    if (!data.length) {
+      document.getElementById('table-container').innerHTML = '<p style="color:#999;margin-top:10px">Aucun produit</p>';
+      return;
+    }
+    document.getElementById('table-container').innerHTML = `
+      <table style="margin-top:10px">
+        <tr><th>ID</th><th>Nom</th><th>Prix</th></tr>
+        ${data.map(p => `<tr><td>${p.id}</td><td>${p.nom}</td><td>${p.prix} €</td></tr>`).join('')}
+      </table>`;
+  }
+
+  async function createProduct() {
+    const nom = document.getElementById('post-nom').value;
+    const prix = document.getElementById('post-prix').value;
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ nom, prix })
+    });
+    const data = await res.json();
+    document.getElementById('res-post').textContent = JSON.stringify(data, null, 2);
+    getProducts();
+  }
+
+  async function updateProduct() {
+    const id = document.getElementById('put-id').value;
+    const nom = document.getElementById('put-nom').value;
+    const prix = document.getElementById('put-prix').value;
+    const res = await fetch(API + '/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ nom, prix })
+    });
+    const data = await res.json();
+    document.getElementById('res-put').textContent = JSON.stringify(data, null, 2);
+    getProducts();
+  }
+
+  async function deleteProduct() {
+    const id = document.getElementById('del-id').value;
+    const res = await fetch(API + '/' + id, { method: 'DELETE', headers: { 'Accept': 'application/json' } });
+    const data = await res.json();
+    document.getElementById('res-del').textContent = JSON.stringify(data, null, 2);
+    getProducts();
+  }
+
+  getProducts();
+</script>
+</body>
+</html>
